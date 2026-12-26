@@ -8,7 +8,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090c">
 <link rel="preload" as="image" href="assets/art/hero.webp">
-<link rel="icon" type="image/png" href="assets/holds/whiterun.png">
+<link rel="icon" type="image/svg+xml" href="assets/seal.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ashen Hearth">
+<meta property="og:title" content="Ashen Hearth, Skyrim roleplay">
+<meta property="og:description" content="One Skyrim, shared. Make a character, speak in your own voice, and live among other players from Solitude to Bruma.">
+<meta property="og:url" content="https://ashen-hearth.github.io/website/">
+<meta property="og:image" content="https://ashen-hearth.github.io/website/assets/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/site.css">
 <script>document.documentElement.className = 'js entering';</script>
 </head>
@@ -37,10 +45,12 @@
     <a href="#lives">Your life</a>
     <a href="#peoples">Peoples</a>
     <a href="#meet">Meeting</a>
+    <a href="#emotes">Emotes</a>
     <a href="#voice">Voice</a>
     <a href="#stable">Horses</a>
     <a href="#skills">Skills</a>
     <a class="go" href="#join">How to join</a>
+    <i class="here" id="here" aria-hidden="true"></i>
   </nav>
 </header>
 
@@ -142,7 +152,7 @@
   </div>
   <div class="market">
     <div class="horses" id="horses" role="group" aria-label="The six horses"></div>
-    <div id="about" aria-live="polite"></div>
+    <div id="about"></div>
     <div class="cloths" id="cloths" role="group" aria-label="Cloth in the colours of a hold"></div>
     <p class="soft">Cloth in a hold's colours is given out by staff for now.</p>
   </div>
@@ -216,5 +226,7 @@
 <script src="js/map.js"></script>
 <script src="js/world.js"></script>
 <script src="js/site.js"></script>
+<script src="js/lib/anime.umd.min.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

@@ -7,6 +7,8 @@
   var doc = document.documentElement, $ = function (id) { return document.getElementById(id); };
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function tellMotion(what, x) { dispatchEvent(new CustomEvent('ah:' + what, { detail: x })); } // js/motion.js listens; without it everything still works
+
   // ------------------------------------------------------------ the entrance
   var veil = $('veil'), E = window.AshenEntrance, entered = false, run = 0;
   function lit() { doc.classList.add('lit'); }
@@ -109,7 +111,7 @@
     life = (i + LIVES.length) % LIVES.length; var l = LIVES[life]; if (!quiet) lifeArt(life);
     [].forEach.call($('lifetabs').children, function (b, j) { b.setAttribute('aria-pressed', j === life); });
     if (!quiet) { var t = $('lifetabs'), b = t.children[life]; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); }
-    $('lifetext').innerHTML = '<h3>' + l[1] + '</h3><p>' + l[2] + '</p><ul class="kit">' + Object.keys(l[3]).map(function (s) { return '<li><span>' + s + '</span><em>' + TIERS[l[3][s]][0] + '</em><b>' + TIERS[l[3][s]][1] + '</b></li>'; }).join('') + '</ul><button type="button" class="enter" id="take">Start my plan from this</button>';
+    $('lifetext').innerHTML = '<h3>' + l[1] + '</h3><p>' + l[2] + '</p><ul class="kit">' + Object.keys(l[3]).map(function (s) { return '<li><span>' + s + '</span><em>' + TIERS[l[3][s]][0] + '</em><b>' + TIERS[l[3][s]][1] + '</b></li>'; }).join('') + '<li class="sum"><span>Memory spent</span><em></em><b>18</b></li></ul><button type="button" class="enter" id="take">Start my plan from this</button>'; if (!quiet) tellMotion('life');
   }
   $('lifetabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) live(+b.dataset.i); });
   lives.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); live(life + (e.key === 'ArrowRight' ? 1 : -1)); } });
@@ -140,7 +142,7 @@
   });
 
   // ------------------------------------------------------------ voice: metres, drawn to scale (85 m = 285). You can be dragged.
-  var WHO = [['Your friend', 5, -100], ['A stranger', 17, 168], ['The guard', 26, 32], ['A merchant', 46, 205], ['A hunter', 63, -28], ['Someone on the road', 74, 98]], K = 285 / 85, reach = $('reach'), me = { x: 0, y: 0 }, loud = 30, SAY = { 7: 'whisper', 30: 'voice', 85: 'shout' };
+  var WHO = [['Your friend', 15, -90], ['A stranger', 19, 173], ['The guard', 26, 70], ['A merchant', 46, 205], ['A hunter', 63, -28], ['Someone on the road', 74, 98]], K = 285 / 85, reach = $('reach'), me = { x: 0, y: 0 }, loud = 30, SAY = { 7: 'whisper', 30: 'voice', 85: 'shout' };
   WHO = WHO.map(function (w) { var a = w[2] * Math.PI / 180; return { n: w[0], x: Math.cos(a) * w[1], y: Math.sin(a) * w[1] }; });
   reach.innerHTML = '<defs><radialGradient id="wave"><stop offset="0" stop-color="#f3dc94" stop-opacity=".42"/><stop offset="1" stop-color="#d9b26a" stop-opacity=".08"/></radialGradient></defs><g id="me"><circle class="wave" id="wv" r="100"/><circle class="ring" id="ring" r="0"/></g>' +
     WHO.map(function (w) { return '<g class="who" text-anchor="middle" transform="translate(' + (w.x * K).toFixed(1) + ' ' + (w.y * K).toFixed(1) + ')"><circle r="7"/><text y="-15">' + w.n + '</text><text class="m" y="24"></text></g>'; }).join('') + '<g class="you" id="you" tabindex="0" role="slider" aria-label="You. Drag, or use the arrow keys, to move." aria-valuetext=""><circle r="26" class="grip"/><circle r="11"/><text y="38">You</text></g>';
@@ -154,6 +156,7 @@
   function speak(m) {
     loud = m; [].forEach.call($('modes').children, function (b) { b.setAttribute('aria-pressed', +b.dataset.m === m); });
     $('wv').style.r = m * K + 'px'; $('wv').setAttribute('r', m * K);
+    tellMotion('speak', m * K);
     if (!calm && $('ring').animate) $('ring').animate([{ r: '10px', opacity: .9 }, { r: m * K + 'px', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.3,1)' });
     listen();
   }
@@ -195,21 +198,23 @@
   function keep() { try { localStorage.setItem('ah-plan', JSON.stringify(plan)); } catch (err) { } }
   var skillArt = stack($('skillart'), GROUPS.map(function (g, i) { return 'sk-' + g.art; }), group), shown = group;
   function shelf() {
+    var was = +$('left').textContent;
     if (shown !== group) { shown = group; skillArt(group); }
     var left = MEMORY - spent();
     [].forEach.call($('tabs').children, function (b, i) { b.setAttribute('aria-selected', i === group); });
+    var tb = $('tabs'), now = tb.children[group]; if (tb.scrollWidth > tb.clientWidth) tb.scrollTo({ left: now.offsetLeft - tb.offsetLeft - (tb.clientWidth - now.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
     $('shelf').innerHTML = GROUPS[group].s.map(function (s) {
       var t = plan[s] || 0, up = t < 5 && TIERS[t + 1][1] - TIERS[t][1] <= left;
       return '<div class="sk' + (t ? ' has' : '') + '"><i style="background-position:' + INFO[s].x + '% ' + INFO[s].y + '%"></i><span>' + s + '</span><small>' + INFO[s].grows + '</small><em>' + (t ? TIERS[t][0] : 'Not learned') + '</em><button type="button" data-s="' + s + '" data-d="-1" aria-label="Lower ' + s + '"' + (t ? '' : ' disabled') + '>\u2212</button><b aria-label="cost">' + TIERS[t][1] + '</b><button type="button" data-s="' + s + '" data-d="1" aria-label="Raise ' + s + '"' + (up ? '' : ' disabled') + '>+</button></div>';
     }).join('');
-    $('left').textContent = left;
+    $('left').textContent = left; if (left !== was) tellMotion('memory', { from: was, to: left });
     $('pips').innerHTML = Array.apply(null, Array(MEMORY)).map(function (_, i) { return '<i' + (i < left ? ' class="on"' : '') + '></i>'; }).join('');
     var names = Object.keys(plan).sort(function (a, b) { return plan[b] - plan[a] || a.localeCompare(b); });
     $('picks').innerHTML = names.map(function (s) { return '<li><span>' + s + '</span><span>' + TIERS[plan[s]][0] + ', to ' + TIERS[plan[s]][2] + '</span></li>'; }).join('');
     var magic = ['Conjuration', 'Alteration', 'Destruction', 'Illusion', 'Restoration'].filter(function (s) { return plan[s]; });
     $('note').textContent = !names.length ? 'Raise a skill to start your plan.' : magic.length && !plan.Spellcasting ? magic[0] + ' works best with Spellcasting beside it.' : left ? 'You still have memory to spend.' : 'All your memory is spent. This is who you are.';
   }
-  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { group = +b.dataset.g; shelf(); } });
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { group = +b.dataset.g; shelf(); tellMotion('shelf'); } });
   $('shelf').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var s = b.dataset.s, d = +b.dataset.d, t = (plan[s] || 0) + d; if (t) plan[s] = t; else delete plan[s];
