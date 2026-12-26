@@ -70,7 +70,7 @@
     chosen = k; fall = null; grave.hidden = true; walk.setAttribute('d', ''); paint();
     if (!k) { index(); backdrop(''); return whole(ms); }
     var h = H[k], near = T.filter(function (t) { return t[3] === k; }).map(function (t) { return t[0]; });
-    write('<figure><img src="' + pic(k) + '" alt=""></figure><h3>' + h.name + '</h3><p>' + h.text + '</p><dl><div><dt>Main town</dt><dd>' + h.town + '</dd></div><div><dt>Temple you wake in</dt><dd>' + h.temple + '</dd></div>' + (h.stable ? '<div><dt>Stable</dt><dd>' + h.stable + '</dd></div>' : '') + (near.length ? '<div><dt>Also here</dt><dd>' + near.join(', ') + '</dd></div>' : '') + '</dl>' + steps(k));
+    write('<figure><img src="' + pic(k) + '" alt=""></figure><h3>' + h.name + '</h3><p>' + h.text + '</p><dl><div><dt>Main town</dt><dd>' + h.town + '</dd></div><div><dt>You wake in</dt><dd>' + h.temple + '</dd></div>' + (h.stable ? '<div><dt>Stable</dt><dd>' + h.stable + '</dd></div>' : '') + (near.length ? '<div><dt>Also here</dt><dd>' + near.join(', ') + '</dd></div>' : '') + '</dl>' + steps(k));
     backdrop(k); goto(h.box, ms);
   }
   function steps(k) { var i = K.indexOf(k), n = K[(i + 1) % K.length], p = K[(i + K.length - 1) % K.length]; return '<div class="turn"><button type="button" data-k="' + p + '">\u2039 ' + H[p].name + '</button><button type="button" data-k="">All</button><button type="button" data-k="' + n + '">' + H[n].name + ' \u203a</button></div>'; }
@@ -89,7 +89,7 @@
     way = w; [].forEach.call($('ways').children, function (b) { b.setAttribute('aria-pressed', b.dataset.w === w); }); stage.classList.toggle('falling', w === 'fall');
     chosen = ''; grave.hidden = true; walk.setAttribute('d', ''); paint(); index(); backdrop(''); tell(); whole(700);
   }
-  function tell() { hint.textContent = way === 'fall' ? 'Click the map to place your mark' : touch ? 'Tap a hold. Pinch to zoom.' : awake ? 'Scroll to zoom, drag to move' : 'Drag to move. Click, then scroll to zoom.'; }
+  function tell() { hint.textContent = way === 'fall' ? 'Click the map to place your mark' : touch ? 'Tap a hold. Pinch to zoom.' : awake ? 'Scroll to zoom, drag to move' : innerWidth < 1000 ? 'Click a hold to open it' : 'Drag to move. Click, then scroll to zoom.'; }
 
   // ---- hands on the map
   var P = {}, moved = 0, start = null;

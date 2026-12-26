@@ -34,7 +34,7 @@
     function later(fn, ms) { clearTimeout(wait); wait = setTimeout(fn, ms); }
     function slot(g, sel, tag) { return '<' + tag + (tag === 'button' ? ' type="button" data-g="' + g[0] + '" aria-pressed="' + !!sel + '"' : '') + ' class="good"><img src="assets/items/' + g[0] + '.webp" alt=""><span>' + g[1] + '</span><small>' + g[2] + '</small></' + tag + '>'; }
     function show(v, focus) {
-      view = v; talk.className = 'talk ' + v; plate.querySelector('b').textContent = who(); plate.classList.toggle('known', known);
+      var from = view, wasKnown = plate.classList.contains('known'); view = v; talk.className = 'talk ' + v; plate.querySelector('b').textContent = who(); plate.classList.toggle('known', known);
       if (v === 'tip') talk.innerHTML = '<button type="button" class="tip" data-do="list"><kbd>E</kbd> Interact</button>';
       if (v === 'list') talk.innerHTML = '<h3>' + who() + '</h3><small>ID 645-210</small><button type="button" class="opt" data-do="ask"' + (known ? ' disabled' : '') + '><span>' + (known ? 'Acquainted' : 'Get acquainted') + '</span><kbd>1</kbd></button><button type="button" class="opt" data-do="trade"><span>Trade</span><kbd>2</kbd></button><button type="button" class="opt shut" data-do="tip"><kbd>Esc</kbd><span>Close</span></button>';
       if (v === 'wait') talk.innerHTML = '<h3>Asking</h3><p>The other player sees your request and has 20 seconds to accept or decline.</p>';
@@ -45,6 +45,7 @@
           '<button type="button" class="enter" data-do="' + (both ? 'accept' : 'lock') + '"' + (mine && !theirs || !any ? ' disabled' : '') + '>' + (both ? 'Accept' : mine ? 'Waiting for them' : 'Lock offer') + '</button><button type="button" class="opt shut" data-do="tip"><kbd>Esc</kbd><span>Close</span></button>';
       }
       if (v === 'done') talk.innerHTML = '<h3>Trade complete</h3><div class="goods">' + slot(['salmon', 'Salmon Meat', 3], 0, 'div') + slot(['mead', 'Nord Mead', 1], 0, 'div') + '</div><p>Both sides changed hands at the same moment.</p><button type="button" class="opt shut" data-do="tip"><span>Close</span></button>';
+      dispatchEvent(new CustomEvent('ah:talk', { detail: { view: v, from: from, named: known && !wasKnown ? NAME : '' } }));
       if (focus) { var b = talk.querySelector('button:not(:disabled)'); if (b) b.focus({ preventScroll: true }); }
     }
     function tell(t) { told.textContent = t; }
@@ -120,7 +121,7 @@
     }
     $('horses').innerHTML = HORSES.map(function (o, i) { return '<button type="button" data-i="' + i + '"><span>' + o[1] + '</span><small>' + o[2].toLocaleString('en-US') + ' septims</small></button>'; }).join('');
     $('cloths').innerHTML = '<button type="button" data-c="" title="No cloth" aria-label="No cloth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + HOLDS.map(function (o) { return '<button type="button" data-c="' + o[0] + '" title="' + o[1] + '" aria-label="Cloth of ' + o[1] + '"><img loading="lazy" src="assets/holds/' + o[2] + '.png" alt=""></button>'; }).join('');
-    $('horses').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { h = +b.dataset.i; say(); dress(); } });
+    $('horses').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && h !== +b.dataset.i) { var old = HORSES[h]; h = +b.dataset.i; say(); dress(); dispatchEvent(new CustomEvent('ah:horse', { detail: old.slice(4, 8) })); } });
     $('cloths').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { c = b.dataset.c; say(); dress(); } });
     var last = null, v = 0;
     function glide() { pos += v; v *= .93; face(); if (Math.abs(v) > .03) spin = requestAnimationFrame(glide); }
@@ -129,6 +130,6 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { tt.addEventListener(n, function () { if (last === null) return; last = null; tt.classList.remove('drag'); if (!calm) glide(); }); });
     tt.addEventListener('keydown', function (e) { var d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); cancelAnimationFrame(spin); pos += d; face(); } });
     say(); near($('stable'), dress);
-    window.AshenStable = { frame: function () { return pos; } };
+    window.AshenStable = { frame: function () { return pos; }, held: function () { return last !== null; }, set: function (p) { cancelAnimationFrame(spin); pos = p; face(); } };
   })();
 })();
