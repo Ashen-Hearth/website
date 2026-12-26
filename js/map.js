@@ -70,7 +70,7 @@
     chosen = k; fall = null; grave.hidden = true; walk.setAttribute('d', ''); paint();
     if (!k) { index(); backdrop(''); return whole(ms); }
     var h = H[k], near = T.filter(function (t) { return t[3] === k; }).map(function (t) { return t[0]; });
-    write('<figure><img src="' + pic(k) + '" alt=""></figure><h3>' + h.name + '</h3><p>' + h.text + '</p><dl><div><dt>Main town</dt><dd>' + h.town + '</dd></div><div><dt>Temple you wake in</dt><dd>' + h.temple + '</dd></div>' + (near.length ? '<div><dt>Also here</dt><dd>' + near.join(', ') + '</dd></div>' : '') + '</dl>' + steps(k));
+    write('<figure><img src="' + pic(k) + '" alt=""></figure><h3>' + h.name + '</h3><p>' + h.text + '</p><dl><div><dt>Main town</dt><dd>' + h.town + '</dd></div><div><dt>Temple you wake in</dt><dd>' + h.temple + '</dd></div>' + (h.stable ? '<div><dt>Stable</dt><dd>' + h.stable + '</dd></div>' : '') + (near.length ? '<div><dt>Also here</dt><dd>' + near.join(', ') + '</dd></div>' : '') + '</dl>' + steps(k));
     backdrop(k); goto(h.box, ms);
   }
   function steps(k) { var i = K.indexOf(k), n = K[(i + 1) % K.length], p = K[(i + K.length - 1) % K.length]; return '<div class="turn"><button type="button" data-k="' + p + '">\u2039 ' + H[p].name + '</button><button type="button" data-k="">All</button><button type="button" data-k="' + n + '">' + H[n].name + ' \u203a</button></div>'; }
@@ -82,7 +82,7 @@
     graveM.x = x; graveM.y = y; grave.hidden = false; draw();
     walk.setAttribute('d', 'M' + x + ',' + y + 'Q' + (x + dx / 2 + dy / d * bend) + ',' + (y + dy / 2 - dx / d * bend) + ' ' + h.x + ',' + h.y);
     walk.style.animation = 'none'; void walk.getBoundingClientRect(); walk.style.animation = '';
-    write('<figure><img src="' + pic(k) + '" alt=""></figure><h3>You fell in ' + h.name.replace('The ', 'the ') + '</h3><p>You wake in the ' + h.temple + ', ' + h.town + '. It is a long walk back.</p><p class="soft">Click anywhere else to try another spot.</p>');
+    write('<figure><img src="' + pic(k) + '" alt=""></figure><h3>You fell in ' + h.name.replace('The ', 'the ') + '</h3><p>You lie there for three minutes, hoping for someone with a Heal Other spell. If nobody comes, you wake in the ' + h.temple + ', ' + h.town + '. It is a long walk back.</p><p class="soft">Click anywhere else to try another spot.</p>');
     backdrop(k);
   }
   function setWay(w) {
