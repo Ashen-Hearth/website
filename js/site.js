@@ -96,13 +96,13 @@
 
   // ------------------------------------------------------------ lives: a painting, a sentence, and a real plan of 18 memory
   var LIVES = [
-    ['warrior', 'Soldier', 'You hold the line when everyone else steps back. A shield, one good sword, and people who sleep better because you are awake.', { Swords: 5, 'Heavy Armor': 4, 'Heavy Shield': 3, Block: 2 }],
+    ['warrior', 'Soldier', 'You hold the line when everyone else steps back. A shield, one good sword, and people who sleep better because you are awake.', { 'One-Handed': 5, 'Heavy Armor': 4, Shield: 3, Block: 2 }],
     ['mage', 'Mage', 'Years of study for a few seconds of fire. Villagers are polite to you, and they stand a little further away.', { Spellcasting: 5, Destruction: 4, Enchanting: 3, Alchemy: 2 }],
-    ['thief', 'Thief', 'Doors are a matter of patience. You know which guard is lazy, which dog is not, and who will buy a ring without asking.', { Sneaking: 5, Lockpicking: 4, Pickpocketing: 3, Daggers: 2 }],
-    ['smith', 'Smith', 'Every soldier, hunter and thief in the hold needs you sooner or later. You hear all the news and your fire never goes out.', { Weaponsmithing: 5, Armorsmithing: 4, Smelting: 3, Mining: 2 }],
-    ['hunter', 'Hunter', 'Days alone with the wind in your face, then a night in the tavern with meat to sell and stories to trade.', { Bows: 5, Hunting: 4, Leatherworking: 3, Archery: 2 }],
-    ['healer', 'Healer', 'You learn herbs, prayers and how to keep your hands steady. Both sides of every quarrel know the way to your door.', { Restoration: 5, Spellcasting: 4, Alchemy: 3, Herbalism: 2 }],
-    ['bard', 'Bard', 'You carry songs, gossip and the occasional secret from town to town. You eat for free wherever they remember your name.', { Musicianship: 5, Brewing: 4, Cooking: 3, Athletics: 2 }]
+    ['thief', 'Thief', 'Doors are a matter of patience. You know which guard is lazy, which dog is not, and who will buy a ring without asking.', { Thievery: 5, Agility: 4, 'Light Armor': 3, 'One-Handed': 2 }],
+    ['smith', 'Smith', 'Every soldier, hunter and thief in the hold needs you sooner or later. You hear all the news and your fire never goes out.', { Smithing: 5, Mining: 4, Leatherworking: 3, Woodworking: 2 }],
+    ['hunter', 'Hunter', 'Days alone with the wind in your face, then a night in the tavern with meat to sell and stories to trade.', { Archery: 5, Hunting: 4, Leatherworking: 3, Agility: 2 }],
+    ['healer', 'Healer', 'You learn herbs, prayers and how to keep your hands steady. When someone falls, you have three minutes to reach them. Both sides of every quarrel know the way to your door.', { Restoration: 5, Spellcasting: 4, Alchemy: 3, Herbalism: 2 }],
+    ['bard', 'Bard', 'You carry songs, gossip and the occasional secret from town to town. You eat for free wherever they remember your name.', { Musicianship: 5, Cooking: 4, Agility: 3, Herbalism: 2 }]
   ], lives = $('lives'), life = 0, lifeArt = stack($('stack'), LIVES.map(function (l) { return 'path-' + l[0]; }), 0);
   $('lifetabs').innerHTML = LIVES.map(function (l, i) { return '<button type="button" data-i="' + i + '"><img loading="lazy" src="assets/art/path-' + l[0] + '.webp" alt=""><span>' + l[1] + '</span></button>'; }).join('');
   function live(i, quiet) {
@@ -173,15 +173,18 @@
 
   // ------------------------------------------------------------ skills: names and prices from SKYMP/Skills (skills-data.json, config.json)
   var TIERS = [['', 0, 0], ['Novice', 1, 19], ['Apprentice', 2, 39], ['Adept', 3, 59], ['Expert', 5, 79], ['Master', 8, 99]], MEMORY = 18;
+  // [group, its painting, [skill, what makes it grow]]. The order is the order of the pictures in assets/art/skills.webp (6 in a row).
   var GROUPS = [
-    ['Gathering', 'Mining,Fishing,Saltmaking,Hunting,Herbalism,Woodcutting,Beekeeping,Farming'],
-    ['Crafting and trades', 'Smelting,Armorsmithing,Weaponsmithing,Jewelcrafting,Leatherworking,Tailoring,Carpentry,Brewing,Cooking,Animal Taming'],
-    ['Weapons', 'Daggers,Maces,Swords,War Axes,Battleaxes,Greatswords,Warhammers,Bows,Crossbows,Unarmed'],
-    ['Armor', 'Light Armor,Heavy Armor,Block,Light Shield,Heavy Shield'],
-    ['Magic', 'Spellcasting,Alchemy,Conjuration,Enchanting,Alteration,Destruction,Illusion,Restoration'],
-    ['Movement and stealth', 'Lockpicking,Pickpocketing,Sneaking,Athletics,Acrobatics,Horse Riding'],
-    ['Combat styles', 'One-Handed,Two-Handed,Dual Wield,Archery'], ['Performance', 'Musicianship'], ['Supernatural', 'Vampirism,Lycanthropy']
-  ].map(function (g) { return { n: g[0], s: g[1].split(',') }; });
+    ['Gathering', 0, [['Mining', 'Ore and gems you dig out of a vein.'], ['Fishing', 'Every fish you catch.'], ['Hunting', 'Pelts, meat and trophies from animals you bring down.'], ['Herbalism', 'Every plant, flower and mushroom you pick.'], ['Woodworking', 'Firewood you split and things you build at the bench.'], ['Farming', 'Crops you harvest and hives you empty.'], ['Animal Taming', 'Nothing to tame yet, so it does not grow for now.']]],
+    ['Crafting and trades', 1, [['Smithing', 'Ingots, weapons, armor and jewelry you make or improve.'], ['Leatherworking', 'Leather and strips from the tanning rack.'], ['Tailoring', 'Every piece of clothing you make.'], ['Cooking', 'Meals you cook and drinks you brew.']]],
+    ['Combat styles', 6, [['One-Handed', 'Blows with a dagger, mace, sword or war axe.'], ['Two-Handed', 'Blows with a greatsword, battleaxe or warhammer.'], ['Dual Wield', 'Blows with a weapon in each hand.'], ['Archery', 'Every arrow or bolt that hits.'], ['Unarmed', 'Blows with your bare fists.']]],
+    ['Armor', 3, [['Light Armor', 'Blows you take in light armor.'], ['Heavy Armor', 'Blows you take in heavy armor.'], ['Block', 'Every blow you block, with anything.'], ['Shield', 'Blows you block with a shield.']]],
+    ['Movement and stealth', 5, [['Thievery', 'Locks and pockets you pick. Hard locks teach more.'], ['Agility', 'Sneaking, running and every jump.']]],
+    ['Magic', 4, [['Spellcasting', 'Every spell you cast, of any school.'], ['Alchemy', 'Potions and poisons you mix.'], ['Conjuration', 'Conjuration spells you cast.'], ['Enchanting', 'Items you enchant or break down.'], ['Alteration', 'Alteration spells you cast.'], ['Destruction', 'Destruction spells you cast.'], ['Illusion', 'Illusion spells you cast.'], ['Restoration', 'Restoration spells you cast.']]],
+    ['Performance', 7, [['Musicianship', 'No instruments to train on yet, so it does not grow for now.']]],
+    ['Supernatural', 8, [['Vampirism', 'Time spent as a vampire lord.'], ['Lycanthropy', 'Time spent in beast form.']]]
+  ], INFO = {}, nth = 0;
+  GROUPS = GROUPS.map(function (g) { return { n: g[0], art: g[1], s: g[2].map(function (s) { INFO[s[0]] = { grows: s[1], x: nth % 6 * 20, y: Math.floor(nth / 6) * 20 }; nth++; return s[0]; }) }; });
   var plan = {}, group = 1;
   try { plan = JSON.parse(localStorage.getItem('ah-plan')) || {}; } catch (e) { }
   function known(s) { return GROUPS.some(function (g) { return g.s.indexOf(s) >= 0; }); }
@@ -190,14 +193,14 @@
   if (spent() > MEMORY) plan = {};
   $('tabs').innerHTML = GROUPS.map(function (g, i) { return '<button type="button" role="tab" data-g="' + i + '" aria-controls="shelf">' + g.n + '</button>'; }).join('');
   function keep() { try { localStorage.setItem('ah-plan', JSON.stringify(plan)); } catch (err) { } }
-  var skillArt = stack($('skillart'), GROUPS.map(function (g, i) { return 'sk-' + i; }), group), shown = group;
+  var skillArt = stack($('skillart'), GROUPS.map(function (g, i) { return 'sk-' + g.art; }), group), shown = group;
   function shelf() {
     if (shown !== group) { shown = group; skillArt(group); }
     var left = MEMORY - spent();
     [].forEach.call($('tabs').children, function (b, i) { b.setAttribute('aria-selected', i === group); });
     $('shelf').innerHTML = GROUPS[group].s.map(function (s) {
       var t = plan[s] || 0, up = t < 5 && TIERS[t + 1][1] - TIERS[t][1] <= left;
-      return '<div class="sk' + (t ? ' has' : '') + '"><span>' + s + '</span><em>' + (t ? TIERS[t][0] : 'Not learned') + '</em><button type="button" data-s="' + s + '" data-d="-1" aria-label="Lower ' + s + '"' + (t ? '' : ' disabled') + '>\u2212</button><b aria-label="cost">' + TIERS[t][1] + '</b><button type="button" data-s="' + s + '" data-d="1" aria-label="Raise ' + s + '"' + (up ? '' : ' disabled') + '>+</button></div>';
+      return '<div class="sk' + (t ? ' has' : '') + '"><i style="background-position:' + INFO[s].x + '% ' + INFO[s].y + '%"></i><span>' + s + '</span><small>' + INFO[s].grows + '</small><em>' + (t ? TIERS[t][0] : 'Not learned') + '</em><button type="button" data-s="' + s + '" data-d="-1" aria-label="Lower ' + s + '"' + (t ? '' : ' disabled') + '>\u2212</button><b aria-label="cost">' + TIERS[t][1] + '</b><button type="button" data-s="' + s + '" data-d="1" aria-label="Raise ' + s + '"' + (up ? '' : ' disabled') + '>+</button></div>';
     }).join('');
     $('left').textContent = left;
     $('pips').innerHTML = Array.apply(null, Array(MEMORY)).map(function (_, i) { return '<i' + (i < left ? ' class="on"' : '') + '></i>'; }).join('');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ashen Hearth, Skyrim roleplay</title>
-<meta name="claude:search" content="Home page of Ashen Hearth, a Skyrim multiplayer roleplay server. It opens with the game's own entrance: a gold seal on black that cracks like glass and shatters to a storm-lit valley. Below are a map of Skyrim you can drag, zoom and explore, the lives you can lead, the ten peoples, proximity voice, a skill planner and how to join.">
+<meta name="claude:search" content="Home page of Ashen Hearth, a Skyrim multiplayer roleplay server. It opens with the game's own entrance: a gold seal on black that cracks like glass and shatters to a storm-lit valley. Below are a map of Skyrim you can drag, zoom and explore, the lives you can lead, the ten peoples, a stranger to meet and trade with, a wheel of gestures, proximity voice, a stable of six horses, a skill planner and how to join.">
 <meta name="description" content="Ashen Hearth is a Skyrim roleplay server: one shared world, your own voice, and a life you choose.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090c">
@@ -36,7 +36,9 @@
     <a href="#map">The map</a>
     <a href="#lives">Your life</a>
     <a href="#peoples">Peoples</a>
+    <a href="#meet">Meeting</a>
     <a href="#voice">Voice</a>
+    <a href="#stable">Horses</a>
     <a href="#skills">Skills</a>
     <a class="go" href="#join">How to join</a>
   </nav>
@@ -89,10 +91,38 @@
   <div class="row" id="row" tabindex="0" aria-label="The ten peoples of Tamriel. Use the left and right arrow keys."></div>
 </section>
 
+<section class="meet" id="meet">
+  <div class="lead">
+    <h2>Nobody knows your name yet</h2>
+    <p>Everyone you pass is a stranger with a number over their head, and you are one to them. Walk up, press <kbd>E</kbd> and ask. If they accept, you both see each other's name from then on.</p>
+    <p>The same list opens a trade. You both put down what you give, you both lock it, and nothing changes hands until you both accept.</p>
+    <p class="heard" id="told" aria-live="polite"></p>
+  </div>
+  <div class="scene" id="scene">
+    <div class="person">
+      <div class="plate" id="plate"><small>645-210</small><b>Stranger</b><i></i></div>
+      <div class="sprite" id="stranger" role="img" aria-label="A man in a red tunic, standing in the street at night"></div>
+    </div>
+    <div class="talk" id="talk"></div>
+  </div>
+</section>
+
+<section class="emotes" id="emotes">
+  <div class="wheelbox">
+    <svg id="wheel" viewBox="-300 -300 600 600" role="group" aria-label="The wheel of gestures"></svg>
+    <div class="centre"><div class="sprite" id="doer"></div><b id="deed" aria-live="polite"></b></div>
+  </div>
+  <div class="lead">
+    <h2>Say it without a word</h2>
+    <p>Hold <kbd>H</kbd>, point at a gesture and let go. There are 202 of them, from a bow to a lute song, and you choose which twelve sit on your wheel.</p>
+    <p>Some play once. Others go on until you walk away.</p>
+  </div>
+</section>
+
 <section class="voice" id="voice">
   <div class="lead">
     <h2>You are heard by whoever is near</h2>
-    <p>Voice runs inside the game. Drag yourself through the street and see who can hear you. <span class="keys">Press <kbd>B</kbd> to change how loud you are, the same key as in game.</span></p>
+    <p>Voice runs inside the game: hold <kbd>V</kbd> and talk. Drag yourself through the street and see who can hear you. <span class="keys">Press <kbd>B</kbd> to change how loud you are, the same key as in game.</span></p>
     <div class="ways" id="modes" role="group" aria-label="How loud you speak">
       <button type="button" data-m="7">Whisper</button><button type="button" data-m="30" aria-pressed="true">Normal</button><button type="button" data-m="85">Shout</button>
     </div>
@@ -101,11 +131,28 @@
   <svg id="reach" viewBox="-300 -300 600 600" role="group" aria-label="People standing around you, and how far your voice reaches"></svg>
 </section>
 
+<section class="stable" id="stable">
+  <div class="lead">
+    <h2>A horse of your own</h2>
+    <p>Seven towns keep a stable. Buy a horse once and it is yours for good, waiting at every one of them. It carries your things in its own bags, and only you can ride it. If it falls it is not lost: it rests for an hour.</p>
+  </div>
+  <div class="yard">
+    <div class="turntable" id="turntable" tabindex="0" role="slider" aria-label="Turn the horse. Drag, or use the left and right arrow keys." aria-valuemin="0" aria-valuemax="35" aria-valuenow="5"><i id="horse"></i><i id="cloth"></i></div>
+    <p class="hint2">Drag the horse to turn it</p>
+  </div>
+  <div class="market">
+    <div class="horses" id="horses" role="group" aria-label="The six horses"></div>
+    <div id="about" aria-live="polite"></div>
+    <div class="cloths" id="cloths" role="group" aria-label="Cloth in the colours of a hold"></div>
+    <p class="soft">Cloth in a hold's colours is given out by staff for now.</p>
+  </div>
+</section>
+
 <section class="skills" id="skills">
   <div class="stack" id="skillart" aria-hidden="true"></div>
   <div class="lead">
     <h2>Eighteen points of memory to spend</h2>
-    <p>Each skill you buy has a tier, and the tier is the highest level it can ever reach. A Master costs 8 of your 18. Later changes are made in a temple, and lowering a tier burns the experience you earned in it.</p>
+    <p>There are 33 skills. Each one you buy has a tier, and the tier is the highest level it can ever reach. A Master costs 8 of your 18. Later changes are made in a temple, and lowering a tier burns the experience you earned in it.</p>
   </div>
   <div class="planner">
     <div class="tabs" id="tabs" role="tablist" aria-label="Skill groups"></div>
@@ -125,8 +172,8 @@
   <div class="cards">
     <article class="card4"><img loading="lazy" src="assets/art/law-chest.webp" alt="" style="object-position:38% 50%"><div><h3>The chests are empty</h3><p>Nobody left you a fortune. Bodies can be looted, and what you store stays where you put it.</p></div></article>
     <article class="card4"><img loading="lazy" src="assets/art/law-food.webp" alt="" style="object-position:62% 50%"><div><h3>You get hungry</h3><p>Food lasts about three hours and drink about two. Go without and you slow down, though hunger alone never kills you.</p></div></article>
-    <article class="card4"><img loading="lazy" src="assets/art/law-death.webp" alt="" style="object-position:50% 50%"><div><h3>Death has an address</h3><p>You wake in the main temple of the land you died in, whichever hold that was.</p></div></article>
-    <article class="card4"><img loading="lazy" src="assets/art/law-wild.webp" alt="" style="object-position:46% 50%"><div><h3>The dead stay dead a while</h3><p>A creature you kill lies there for half an hour, for everyone, before its kind returns.</p></div></article>
+    <article class="card4"><img loading="lazy" src="assets/art/law-death.webp" alt="" style="object-position:50% 50%"><div><h3>You fall, and you wait</h3><p>You lie where you fell for three minutes. Someone with the Heal Other spell can bring you back. If nobody comes, you wake in the main temple of that land.</p></div></article>
+    <article class="card4"><img loading="lazy" src="assets/art/law-wild.webp" alt="" style="object-position:46% 50%"><div><h3>What you take is gone a while</h3><p>A vein of ore is the same for everyone and fills again after a day. A creature you kill lies there for half an hour before its kind returns.</p></div></article>
   </div>
 </section>
 
@@ -152,7 +199,7 @@
   <ol id="steps">
     <li><h3>Skyrim Special Edition 1.6.1170</h3><p>The Steam version, for Windows. Steam now installs a newer one that does not work, so you go back to 1.6.1170 first. It takes about 15 minutes, and the guide in the package shows each step.</p></li>
     <li><h3>SKSE64 2.2.6</h3><p>The script extender made for that version, from <a href="https://skse.silverlock.org">skse.silverlock.org</a>. The newest SKSE is for the newer game.</p></li>
-    <li><h3>The Ashen Hearth package</h3><p>You get it from us with your player number. Run INSTALL.bat and it checks your game, sets the mod order and puts a shortcut on your desktop.</p></li>
+    <li><h3>The Ashen Hearth package</h3><p>You get it from us with your player number. Run INSTALL.bat and it checks your game, sets the mod order and puts a shortcut on your desktop. Keep the folder: when there is an update, UPDATE.bat fetches only what changed.</p></li>
     <li><h3>The large mods</h3><p>About 15 GB from Nexus Mods. With Nexus Premium the installer downloads them for you. With a free account you download them by hand from the list.</p></li>
     <li><h3>Start from the shortcut</h3><p>Use the Ashen Hearth shortcut, never the Play button in Steam. You will see the same entrance you saw here.</p></li>
   </ol>
@@ -167,6 +214,7 @@
 <script src="js/holds.js"></script>
 <script src="js/entrance.js"></script>
 <script src="js/map.js"></script>
+<script src="js/world.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>
